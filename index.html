@@ -15,16 +15,12 @@
     .msg { margin-top: 12px; font-weight: bold; text-align: center; }
     .hidden { display: none; }
     .meta { background: #eef2f6; padding: 10px; border-radius: 6px; font-size: 13px; margin-bottom: 12px; }
-    .warn { background: #fff8e1; border: 1px solid #f5c242; color: #7c5800; padding: 10px; border-radius: 6px; font-size: 12px; margin-bottom: 14px; }
   </style>
 </head>
 <body>
 
   <div class="card" id="loginCard">
     <h2>Official Login</h2>
-    <div class="warn">
-      Using the echo URL provided. If login fails with a network/CORS error, replace <code>API_URL</code> with your <code>.../exec</code> Web App URL.
-    </div>
     <label>Mobile Number</label>
     <input type="text" id="loginMobile" placeholder="e.g. 03125136107" autocomplete="username" />
     <label>Password</label>
@@ -63,10 +59,20 @@
   </div>
 
   <script>
-    const API_URL = "https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFup699DIpTQ4z04TR9Pn4r8ZcxgCTacJfE3_BOuZbmnOA3JkQIA79c4lVqj_0G7xLHrktmwbCkon21AotcVw1co7tHB4QdMNteqtlCF0-tKe67ygW834oyzrvUEjQ33HtzRwRU1iqAkt8K_RyyI4oiHEuOhIwFnwO1jYSonIVo0Gzsa4ZDgpPUdzggB293voAN9gs7guS0E5sCa2okUJfwGJd1-V7N4_Fe0QGMEDDtDmhYdu_AbgXkg3xtXiST4C_etNSlsX4XcUTjFVtuo3iTQv1Vqj9Q&lib=MPK_ltasiw2cHVoy5IBBeCyWLUHTuC0e8";
+    const API_URL = "https://script.google.com/macros/s/AKfycbzGEo0MwP8eOsiGoTL06oeL71sR7JQmF6XcSy2yE1kdpiFM5mA2PkFtHe0ze_64MBgQ/exec";
     let currentUser = null;
 
     document.getElementById("reportDate").valueAsDate = new Date();
+
+    async function postToApi(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        redirect: "follow",
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
 
     async function login() {
       const mobile = document.getElementById("loginMobile").value.trim();
@@ -76,12 +82,7 @@
       msg.textContent = "Checking credentials...";
 
       try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "login", mobile, password })
-        });
-        const data = await res.json();
+        const data = await postToApi({ action: "login", mobile, password });
         if (data.status === "success") {
           currentUser = data.user;
           document.getElementById("loginCard").classList.add("hidden");
@@ -95,7 +96,7 @@
         }
       } catch (err) {
         msg.style.color = "crimson";
-        msg.textContent = "Connection error. Check that API_URL uses your /exec Web App URL.";
+        msg.textContent = "Connection error. Check Apps Script access ('Anyone') and redeploy.";
       }
     }
 
@@ -119,12 +120,7 @@
       };
 
       try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
+        const data = await postToApi(payload);
         if (data.status === "success") {
           msg.style.color = "green";
           msg.textContent = data.message;
