@@ -30,7 +30,7 @@
   </div>
 
   <div class="card hidden" id="formCard">
-    <h2>Daily Report Proforma Entry</h2>
+    <h2>Daily Report Entry</h2>
     <div class="meta" id="userMeta"></div>
 
     <label>Date</label>
@@ -39,19 +39,25 @@
     <label>Tehsil</label>
     <input type="text" id="tehsil" />
 
-    <label>Blocked Khewats — Resolved Today</label>
+    <label>Mouza <span style="color:crimson;">*</span></label>
+    <input type="text" id="mouza" placeholder="Enter Mouza name" required />
+
+    <label>GPC Applications Today</label>
+    <input type="number" id="gpcApps" value="0" />
+
+    <label>Blocked Khewats (Resolved Today)</label>
     <input type="number" id="blocked" value="0" />
 
-    <label>Mutations Issues — Recovered Today</label>
+    <label>Mutations Issue (Resolved Today)</label>
     <input type="number" id="mutations" value="0" />
 
-    <label>AIT Land Based — Recovery Today</label>
+    <label>AIT Land Base (Recovery Today)</label>
     <input type="number" id="aitLand" value="0" />
 
-    <label>AIT Income Based — Recovery Today</label>
+    <label>AIT Income Based (Recovery Today)</label>
     <input type="number" id="aitIncome" value="0" />
 
-    <label>AIT FBR — Recovery Today</label>
+    <label>FBR Recovery Today</label>
     <input type="number" id="aitFbr" value="0" />
 
     <button type="button" onclick="submitReport()">Save Daily Report</button>
@@ -101,7 +107,16 @@
     }
 
     async function submitReport() {
+      const mouza = document.getElementById("mouza").value.trim();
       const msg = document.getElementById("formMsg");
+
+      if (!mouza) {
+        msg.style.color = "crimson";
+        msg.textContent = "Please enter the Mouza name before saving.";
+        document.getElementById("mouza").focus();
+        return;
+      }
+
       msg.style.color = "#1e3a5f";
       msg.textContent = "Saving...";
 
@@ -111,7 +126,9 @@
         name: currentUser.name,
         designation: currentUser.designation,
         mobile: currentUser.mobile,
-        tehsil: document.getElementById("tehsil").value,
+        tehsil: document.getElementById("tehsil").value.trim(),
+        mouza: mouza,
+        gpc_applications: document.getElementById("gpcApps").value,
         blocked_khewats: document.getElementById("blocked").value,
         mutations_issues: document.getElementById("mutations").value,
         ait_land: document.getElementById("aitLand").value,
@@ -124,6 +141,13 @@
         if (data.status === "success") {
           msg.style.color = "green";
           msg.textContent = data.message;
+          document.getElementById("mouza").value = "";
+          document.getElementById("gpcApps").value = 0;
+          document.getElementById("blocked").value = 0;
+          document.getElementById("mutations").value = 0;
+          document.getElementById("aitLand").value = 0;
+          document.getElementById("aitIncome").value = 0;
+          document.getElementById("aitFbr").value = 0;
         } else {
           msg.style.color = "crimson";
           msg.textContent = "Could not save report.";
