@@ -45,19 +45,22 @@
     <label>GPC Applications Today</label>
     <input type="number" id="gpcApps" value="0" />
 
+    <label>Local Rate</label>
+    <input type="number" id="localRate" value="0" />
+
     <label>Blocked Khewats (Resolved Today)</label>
     <input type="number" id="blocked" value="0" />
 
-    <label>Mutations Issue (Resolved Today)</label>
+    <label>Mutations Issues (Recovered Today)</label>
     <input type="number" id="mutations" value="0" />
 
-    <label>AIT Land Base (Recovery Today)</label>
+    <label>AIT Land Based (Recovery Today)</label>
     <input type="number" id="aitLand" value="0" />
 
     <label>AIT Income Based (Recovery Today)</label>
     <input type="number" id="aitIncome" value="0" />
 
-    <label>FBR Recovery Today</label>
+    <label>AIT FBR (Recovery Today)</label>
     <input type="number" id="aitFbr" value="0" />
 
     <button type="button" onclick="submitReport()">Save Daily Report</button>
@@ -65,7 +68,7 @@
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbzGEo0MwP8eOsiGoTL06oeL71sR7JQmF6XcSy2yE1kdpiFM5mA2PkFtHe0ze_64MBgQ/exec";
+    const API_URL = "https://script.google.com/macros/library/d/1JYOF19D7b5nB931RJ5KoO77xY1CAMf-HkORnEWjG1KqeHxPSx64Qc3KI/2";
     let currentUser = null;
 
     document.getElementById("reportDate").valueAsDate = new Date();
@@ -129,6 +132,7 @@
         tehsil: document.getElementById("tehsil").value.trim(),
         mouza: mouza,
         gpc_applications: document.getElementById("gpcApps").value,
+        local_rate: document.getElementById("localRate").value,
         blocked_khewats: document.getElementById("blocked").value,
         mutations_issues: document.getElementById("mutations").value,
         ait_land: document.getElementById("aitLand").value,
@@ -143,6 +147,7 @@
           msg.textContent = data.message;
           document.getElementById("mouza").value = "";
           document.getElementById("gpcApps").value = 0;
+          document.getElementById("localRate").value = 0;
           document.getElementById("blocked").value = 0;
           document.getElementById("mutations").value = 0;
           document.getElementById("aitLand").value = 0;
